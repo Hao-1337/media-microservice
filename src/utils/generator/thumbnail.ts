@@ -1,17 +1,9 @@
-import path from "path";
 import fs from "fs";
-import url from "url";
 import ffmpeg from "fluent-ffmpeg";
 import { RawVideoMeta } from "../meta/video.js";
 import { RawGifMeta } from "../meta/gif.js";
 
-const __filename = url.fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-export default async function thumbnailGenerator(file: string, meta: RawVideoMeta | RawGifMeta, thumbnail: string): Promise<void> {
-    file = path.resolve(file);
-    thumbnail = path.resolve(thumbnail);
-
+export default async function thumbnailGenerator(file: string, meta: RawVideoMeta | RawGifMeta, outputPath: string): Promise<void> {
     if (!fs.existsSync(file)) throw new Error("File not found!");
 
     return new Promise((res, rej) => {
@@ -24,7 +16,7 @@ export default async function thumbnailGenerator(file: string, meta: RawVideoMet
             ffmpeg(file)
                 .seekInput(targetTime)
                 .frames(1)
-                .output(path.resolve(__dirname, "video-thumbnails", thumbnail))
+                .output(outputPath)
                 .on("end", () => res())
                 .on("error", rej)
                 .run();

@@ -8,20 +8,17 @@ import crypto from "crypto";
 import dotenv from "dotenv";
 import JobManager from "./job-manager.js";
 import bundleHandler from "./bundler-handler.js";
-import url from "url";
-import os from "node:os";
+import CrossPlatformVariable from "./docker-resolve.js";
 
-const __filename = url.fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const dataFolder = os.platform() === "linux" ? path.resolve("/.uploads") : path.resolve("./.uploads");
-
+import './docker-resolve.js';
 dotenv.config();
 
 colors.enable();
-Logger.setLogFilePath(path.resolve(__dirname, os.platform() === "linux" ? path.resolve("/logs/ms-media-access.log") : "../ms-media-access.log"));
+Logger.setLogFilePath(CrossPlatformVariable.logFilePath);
 
 const app = express();
 const manager = new JobManager(bundleHandler);
+const dataFolder = CrossPlatformVariable.uploadTempFolder;
 
 app.use(
     cors({
@@ -82,6 +79,6 @@ app.get("/*wildcard", (_req, res) => {
 });
 
 const PORT = 8069;
-app.listen(PORT, () => {
-    console.log(`Server listening on http://localhost:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server listening on port ${PORT}`);
 });

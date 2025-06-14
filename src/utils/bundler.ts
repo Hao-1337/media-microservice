@@ -62,8 +62,6 @@ interface IAnyBundleResult {
 export type BundleResult = IVideoBundleResult | IImageBundleResult | IGifBundleResult | IAudioBundleResult | IAnyBundleResult;
 
 export default async function mediaBundler(filePath: string, outputDir: string, mimeType?: string): Promise<BundleResult> {
-    filePath = path.resolve(filePath);
-    outputDir = path.resolve(outputDir);
     mimeType = mimeType || ((await FileType.fileTypeFromFile(filePath)) as FileType.FileTypeResult).mime;
     Logger.debug("Minetype: @", mimeType);
 
@@ -90,7 +88,7 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
 
     if (mimeType.startsWith("video/")) {
         const meta = await getVideoMetadata(filePath);
-        let filename = `${hashName}.${path.extname(filePath)}`;
+        let filename = `${hashName}${path.extname(filePath)}`;
 
         let videoPath = path.join(videoFolder, filename);
         const thumbnailPath = path.join(thumbnailFolder, `${hashName}.jpeg`);
@@ -102,7 +100,11 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
             filename = `${hashName}.mp4`;
             videoPath = path.resolve(videoFolder, filename);
             await mp4Converter(filePath, videoPath);
-        } else await fspromise.rename(filePath, videoPath);
+        }
+        else {
+            await fspromise.copyFile(filePath, videoPath);
+            await fspromise.unlink(filePath);
+        }
 
         return {
             name: filename,
@@ -116,14 +118,18 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
     if (mimeType.startsWith("image/")) {
         const meta = await getImageMetadata(filePath);
 
-        let filename = `${hashName}.${path.extname(filePath)}`;
+        let filename = `${hashName}${path.extname(filePath)}`;
         let imagePath = path.join(pictureFolder, filename);
 
         if (mimeType !== "image/jpeg" && meta.size <= 8 * 1024 * 1024 /** 8MB */) {
             filename = `${hashName}.mp4`;
             imagePath = path.join(pictureFolder, filename);
             await JPEGConverter(filePath, imagePath);
-        } else await fspromise.rename(filePath, imagePath);
+        }
+        else {
+            await fspromise.copyFile(filePath, imagePath);
+            await fspromise.unlink(filePath);
+        }
 
         return {
             name: filename,
@@ -140,7 +146,8 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
         const thumbnailPath = path.join(thumbnailFolder, `${hashName}.jpeg`);
 
         await thumbnailGenerator(filePath, meta, thumbnailPath);
-        await fspromise.rename(filePath, gifPath);
+        await fspromise.copyFile(filePath, gifPath);
+        await fspromise.unlink(filePath);
 
         return {
             name: `${hashName}.gif`,
@@ -153,7 +160,7 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
 
     if (mimeType.startsWith("audio/")) {
         const meta = await getAudioMetadata(filePath);
-        let filename = `${hashName}.${path.extname(filePath)}`;
+        let filename = `${hashName}${path.extname(filePath)}`;
 
         let audioPath = path.join(audioFolder, filename);
 
@@ -162,7 +169,11 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
             filename = `${hashName}.mp3`;
             audioPath = path.join(audioFolder, filename);
             await mp3Converter(filePath, audioPath);
-        } else await fspromise.rename(filePath, audioPath);
+        }
+        else {
+            await fspromise.copyFile(filePath, audioPath);
+            await fspromise.unlink(filePath);
+        }
 
         const thumbnailPath = await audioThumbnailGenerator(meta, thumbnailFolder, hashName);
 
@@ -179,7 +190,9 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
 
     const stats = fssync.statSync(filePath);
     const finalPath = path.join(otherFolder, `${hashName}.${path.extname(filePath)}`);
-    await fspromise.rename(filePath, finalPath);
+
+    await fspromise.copyFile(filePath, finalPath);
+    await fspromise.unlink(filePath);
 
     return {
         name: `${hashName}.${path.extname(filePath)}`,

@@ -1,12 +1,12 @@
 import Path from "node:path";
-import os from "node:os";
 import fs from "node:fs";
 import Logger from "./utils/logger.js";
 import mediaBundler from "./utils/bundler.js";
 import mongoInterface from "./utils/mongodb-repo.js";
 import caculateHashsum from "./utils/generator/hash.js";
+import CrossPlatformVariable from "./docker-resolve.js";
 
-const dataFolder = os.platform() === "linux" ? Path.resolve("/static") : Path.resolve("./data");
+const dataFolder = CrossPlatformVariable.dataFolder;
 
 export default async function bundleHandler(file: string, fileName: string, userId: string) {
     Logger.info("From user: @, File name: @", userId, fileName);
@@ -61,7 +61,7 @@ export default async function bundleHandler(file: string, fileName: string, user
                 };
 
                 await Promise.all([new VideoModel(data0).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
-                return { error: false, data: data0 };
+                return { error: false, data: data0, type };
             case "gif":
                 const cacheName1 = Path.basename(thumbnailPath);
                 const data1 = {
@@ -74,7 +74,7 @@ export default async function bundleHandler(file: string, fileName: string, user
                 };
 
                 await Promise.all([new GifModel(data1).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
-                return { error: false, data: data1 };
+                return { error: false, data: data1, type };
             case "image":
                 const data2 = {
                     meta,
@@ -85,7 +85,7 @@ export default async function bundleHandler(file: string, fileName: string, user
                 };
 
                 await Promise.all([new ImageModel(data2).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
-                return { error: false, data: data2 };
+                return { error: false, data: data2, type };
             case "audio":
                 const cacheName2 = Path.basename(thumbnailPath);
                 const data3 = {
@@ -98,7 +98,7 @@ export default async function bundleHandler(file: string, fileName: string, user
                 };
 
                 await Promise.all([new AudioModel(data3).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
-                return { error: false, data: data3 };
+                return { error: false, data: data3, type };
             case "other":
                 const data4 = {
                     meta,
@@ -109,7 +109,7 @@ export default async function bundleHandler(file: string, fileName: string, user
                 };
 
                 await Promise.all([new AnyModel(data4).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
-                return { error: false, data: data4 };
+                return { error: false, data: data4, type };
         }
     } catch (e) {
         console.error(e);

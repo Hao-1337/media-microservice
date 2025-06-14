@@ -1,12 +1,9 @@
 import multer from "multer";
 import fs from "fs";
 import path from "path";
-import url from "url";
+import CrossPlatformVariable from "./docker-resolve.js";
 
-const __filename = url.fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const uploadDir = path.join(__dirname, "../.uploads");
+const uploadDir = CrossPlatformVariable.uploadTempFolder;
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir);
 
 const storage = multer.diskStorage({

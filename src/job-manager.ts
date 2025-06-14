@@ -1,3 +1,4 @@
+import CrossPlatformVariable from "./docker-resolve.js";
 import Logger from "./utils/logger.js";
 
 export interface JobInfo<T = unknown> {
@@ -60,7 +61,7 @@ export default class JobManager<T extends Record<string, unknown>> {
             }, 5 * 60 * 1000);
 
             try {
-                fetch(`http://localhost:8080/api/backend-respone/done?userId=${userId}&jobId=${jobId}&process-time=${Date.now() - startTime}`, {
+                fetch(`${CrossPlatformVariable.apiURL}?userId=${userId}&jobId=${jobId}&process-time=${Date.now() - startTime}`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(result),
