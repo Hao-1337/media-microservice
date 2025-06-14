@@ -1,24 +1,71 @@
 import crypto from "crypto";
 import path from "path";
 import fssync from "fs";
-import getVideoMetadata from "./meta/video";
-import thumbnailGenerator from "./generator/thumbnail";
-import getGifMetadata from "./meta/gif";
-import getImageMetadata from "./meta/picture";
-import JPEGConverter from "./converter/jpeg";
-import isIllegalFileType from "./ban-filetype";
-import getAudioMetadata from "./meta/audio";
+import fspromise from "fs/promises";
+import getVideoMetadata, { RawVideoMeta } from "./meta/video.js";
+import thumbnailGenerator from "./generator/thumbnail.js";
+import getGifMetadata, { RawGifMeta } from "./meta/gif.js";
+import getImageMetadata, { RawImageMeta } from "./meta/picture.js";
+import JPEGConverter from "./converter/jpeg.js";
+import isIllegalFileType from "./ban-filetype.js";
+import getAudioMetadata, { RawAudioMeta } from "./meta/audio.js";
 import * as FileType from "file-type";
-import mp4Converter from "./converter/mp4";
-import mp3Converter from "./converter/mp3";
-import audioThumbnailGenerator from "./generator/audio-thumbnail";
+import mp4Converter from "./converter/mp4.js";
+import mp3Converter from "./converter/mp3.js";
+import audioThumbnailGenerator from "./generator/audio-thumbnail.js";
+import Logger from "./logger.js";
 
 export class IllegalFile extends Error {}
+interface IVideoBundleResult {
+    name: string;
+    path: string;
+    thumbnailPath: string;
+    meta: RawVideoMeta;
+    type: "video";
+}
 
-export default async function mediaBundler(filePath: string, outputDir: string, mimeType?: string) {
+interface IGifBundleResult {
+    name: string;
+    path: string;
+    thumbnailPath: string;
+    meta: RawGifMeta;
+    type: "gif";
+}
+
+interface IImageBundleResult {
+    name: string;
+    path: string;
+    meta: RawImageMeta;
+    thumbnailPath: undefined;
+    type: "image";
+}
+
+interface IAudioBundleResult {
+    name: string;
+    path: string;
+    thumbnailPath: string;
+    meta: RawAudioMeta;
+    type: "audio";
+}
+
+interface IAnyBundleResult {
+    name: string;
+    path: string;
+    meta: {
+        modTime: Date;
+        creTime: Date;
+    };
+    thumbnailPath: undefined;
+    type: "other";
+}
+
+export type BundleResult = IVideoBundleResult | IImageBundleResult | IGifBundleResult | IAudioBundleResult | IAnyBundleResult;
+
+export default async function mediaBundler(filePath: string, outputDir: string, mimeType?: string): Promise<BundleResult> {
     filePath = path.resolve(filePath);
     outputDir = path.resolve(outputDir);
     mimeType = mimeType || ((await FileType.fileTypeFromFile(filePath)) as FileType.FileTypeResult).mime;
+    Logger.debug("Minetype: @", mimeType);
 
     const thumbnailFolder = path.resolve(outputDir, "thumbnails");
     const gifFolder = path.resolve(outputDir, "gifs");
@@ -37,7 +84,7 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
     const ext = path.extname(filePath);
     const baseName = path.basename(filePath, ext);
     const hashName = crypto
-        .createHash("sha256")
+        .createHash("sha512")
         .update(baseName + Date.now())
         .digest("hex");
 
@@ -45,21 +92,24 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
         const meta = await getVideoMetadata(filePath);
         let filename = `${hashName}.${path.extname(filePath)}`;
 
-        const videoPath = path.join(videoFolder, filename);
+        let videoPath = path.join(videoFolder, filename);
         const thumbnailPath = path.join(thumbnailFolder, `${hashName}.jpeg`);
+
+        await thumbnailGenerator(filePath, meta, thumbnailPath);
 
         //$ Auto convert small video to .mp4
         if (mimeType !== "video/mp4" && meta.size <= 32 * 1024 * 1024 /** 32MB */) {
             filename = `${hashName}.mp4`;
+            videoPath = path.resolve(videoFolder, filename);
             await mp4Converter(filePath, videoPath);
-        }
-        await thumbnailGenerator(videoPath, meta, thumbnailPath);
+        } else await fspromise.rename(filePath, videoPath);
 
         return {
             name: filename,
             path: videoPath,
             thumbnailPath: thumbnailPath,
             meta,
+            type: "video",
         };
     }
 
@@ -73,12 +123,14 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
             filename = `${hashName}.mp4`;
             imagePath = path.join(pictureFolder, filename);
             await JPEGConverter(filePath, imagePath);
-        }
+        } else await fspromise.rename(filePath, imagePath);
 
         return {
             name: filename,
             path: imagePath,
             meta,
+            thumbnailPath: undefined,
+            type: "image",
         };
     }
 
@@ -87,12 +139,15 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
         const gifPath = path.join(gifFolder, `${hashName}.gif`);
         const thumbnailPath = path.join(thumbnailFolder, `${hashName}.jpeg`);
 
-        await thumbnailGenerator(gifPath, meta, thumbnailPath);
+        await thumbnailGenerator(filePath, meta, thumbnailPath);
+        await fspromise.rename(filePath, gifPath);
+
         return {
             name: `${hashName}.gif`,
             path: thumbnailPath,
             thumbnailPath: thumbnailPath,
             meta,
+            type: "gif",
         };
     }
 
@@ -100,13 +155,14 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
         const meta = await getAudioMetadata(filePath);
         let filename = `${hashName}.${path.extname(filePath)}`;
 
-        const audioPath = path.join(videoFolder, filename);
+        let audioPath = path.join(audioFolder, filename);
 
         //$ Auto convert small audio to .mp3
         if (mimeType !== "video/mp3" && meta.size <= 8 * 1024 * 1024 /** 8MB */) {
             filename = `${hashName}.mp3`;
+            audioPath = path.join(audioFolder, filename);
             await mp3Converter(filePath, audioPath);
-        }
+        } else await fspromise.rename(filePath, audioPath);
 
         const thumbnailPath = await audioThumbnailGenerator(meta, thumbnailFolder, hashName);
 
@@ -115,6 +171,7 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
             path: audioPath,
             thumbnailPath: thumbnailPath,
             meta,
+            type: "audio",
         };
     }
 
@@ -122,6 +179,7 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
 
     const stats = fssync.statSync(filePath);
     const finalPath = path.join(otherFolder, `${hashName}.${path.extname(filePath)}`);
+    await fspromise.rename(filePath, finalPath);
 
     return {
         name: `${hashName}.${path.extname(filePath)}`,
@@ -130,5 +188,7 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
             modTime: stats.mtime,
             creTime: stats.birthtime || stats.ctime,
         },
+        thumbnailPath: undefined,
+        type: "other",
     };
 }

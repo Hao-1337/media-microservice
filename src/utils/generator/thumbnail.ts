@@ -2,8 +2,8 @@ import path from "path";
 import fs from "fs";
 import url from "url";
 import ffmpeg from "fluent-ffmpeg";
-import { RawVideoMeta } from "../meta/video";
-import { RawGifMeta } from "../meta/gif";
+import { RawVideoMeta } from "../meta/video.js";
+import { RawGifMeta } from "../meta/gif.js";
 
 const __filename = url.fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

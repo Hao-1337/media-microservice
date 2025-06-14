@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import colors from "colors/safe";
+import colors from "colors/safe.js";
 
 export enum LogLevel {
     INFO,

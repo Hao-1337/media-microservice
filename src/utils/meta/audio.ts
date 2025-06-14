@@ -21,13 +21,14 @@ export interface RawAudioMeta {
         year?: number;
         track?: { no: number | null; of: number | null };
         genre?: string[];
-        picture?: {
-            format: string;
-            data: Uint8Array;
-            description?: string;
-            type?: string;
-            name?: string;
-        };
+    };
+
+    thumbnail?: {
+        format: string;
+        data: Uint8Array;
+        description?: string;
+        type?: string;
+        name?: string;
     };
 }
 
@@ -59,8 +60,8 @@ export default async function getAudioMetadata(filePath: string): Promise<RawAud
                 year: metadata.common.year,
                 track: metadata.common.track,
                 genre: metadata.common.genre,
-                picture: metadata.common.picture?.[0],
             },
+            thumbnail: metadata.common.picture?.[0],
         };
     } catch (err) {
         throw new Error(`Failed to parse audio metadata: ${err instanceof Error ? err.message : String(err)}`);

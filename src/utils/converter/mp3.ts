@@ -13,7 +13,7 @@ export default async function mp3Converter(inputPath: string, outputPath: string
         if (!fs.existsSync(inputPath)) return reject(new Error("Input file does not exist."));
 
         ffmpeg(inputPath)
-            .audioCodec("aac")
+            .audioCodec("libmp3lame")
             .toFormat("mp3")
             .on("end", () => resolve())
             .on("error", (err) => reject(err))

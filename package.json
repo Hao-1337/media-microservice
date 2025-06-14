@@ -7,7 +7,8 @@
   "type": "module",
   "main": "manifest-generator.ts",
   "scripts": {
-    "test": "echo \\\"No test\\\""
+    "test": "echo \\\"No test\\\"",
+    "build": "tsc"
   },
   "dependencies": {
     "@types/cors": "^2.8.19",
@@ -35,6 +36,7 @@
     "@types/mongoose": "^5.11.96",
     "@types/multer": "^1.4.12",
     "@types/sharp": "^0.31.1",
-    "tsx": "^4.19.4"
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
   }
 }

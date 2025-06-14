@@ -1,4 +1,4 @@
-import Logger from "./utils/logger";
+import Logger from "./utils/logger.js";
 
 export interface JobInfo<T = unknown> {
     status: "queue" | "pending" | "complete" | "error";
@@ -12,16 +12,16 @@ export default class JobManager<T extends Record<string, unknown>> {
     private processQueue: (() => void)[] = [];
     private jobs = new Map<string, JobInfo<T>>();
 
-    constructor(private handler: (filePath: string, userId: string) => Promise<T>, private maxConcurrent = 5) {}
+    constructor(private handler: (filePath: string, fileName: string, userId: string) => Promise<T>, private maxConcurrent = 5) {}
 
-    public enqueue(jobId: string, userId: string, filePath: string): void {
+    public enqueue(jobId: string, userId: string, filePath: string, fileName: string): void {
         this.jobs.set(jobId, {
             filePath,
             status: "queue",
         });
 
         const wrapper = () => {
-            this.jobs.get(jobId)!.thread = this.task(jobId, userId, filePath);
+            this.jobs.get(jobId)!.thread = this.task(jobId, userId, filePath, fileName);
         };
 
         if (this.activeCount < this.maxConcurrent) wrapper();
@@ -31,7 +31,7 @@ export default class JobManager<T extends Record<string, unknown>> {
         }
     }
 
-    private async task(jobId: string, userId: string, filePath: string): Promise<void> {
+    private async task(jobId: string, userId: string, filePath: string, fileName: string): Promise<void> {
         const startTime = Date.now();
         let result: T = {} as T;
 
@@ -41,7 +41,7 @@ export default class JobManager<T extends Record<string, unknown>> {
             job.status = "pending";
             Logger.info(`Processing file: ${filePath} (Job: ${jobId})`.yellow);
 
-            result = await this.handler(filePath, userId);
+            result = await this.handler(filePath, fileName, userId);
             job.status = "complete";
             job.result = result;
 
@@ -66,7 +66,7 @@ export default class JobManager<T extends Record<string, unknown>> {
                     body: JSON.stringify(result),
                 })
                     .then((r) => r.json())
-                    .then((r) => Logger.info("@", JSON.stringify(r, null, 4)));
+                    .then((r) => Logger.info("Server resopne: @", JSON.stringify(r)));
             } catch (e) {
                 console.error("Failed to communicate with springboot: ", e);
             }

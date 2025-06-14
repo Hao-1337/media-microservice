@@ -1,22 +1,26 @@
-import * as mongoose from "mongoose";
+import mongoose from "mongoose";
 import dotenv from "dotenv";
-import { RawImageMeta } from "./meta/picture";
-import { RawVideoMeta } from "./meta/video";
-import { RawGifMeta } from "./meta/gif";
+import { RawImageMeta } from "./meta/picture.js";
+import { RawVideoMeta } from "./meta/video.js";
+import { RawGifMeta } from "./meta/gif.js";
 
 dotenv.config();
 
 export interface DBAudioMeta {
-    type: string;
-    codec: string;
-    bitrate?: number;
-    sampleRate?: number;
-    bitsPerSample?: number;
-    duration: number;
-    channels?: number;
-    size: number;
-    modTime: Date;
-    creTime: Date;
+    userID: string;
+
+    meta: {
+        type: string;
+        codec: string;
+        bitrate?: number;
+        sampleRate?: number;
+        bitsPerSample?: number;
+        duration: number;
+        channels?: number;
+        size: number;
+        modTime: Date;
+        creTime: Date;
+    };
 
     supermeta: {
         title?: string;
@@ -27,61 +31,154 @@ export interface DBAudioMeta {
         genre?: string[];
     };
 
-    thumbnailFileName: string;
+    thumbnailFile: string;
+    file: string;
+    hash: string;
+    originalFileName: string;
 }
 
-export type DBVideoMeta = RawVideoMeta;
-export type DBImageMeta = RawImageMeta;
-export type DBGifMeta = RawGifMeta;
+export interface DBVideoMeta {
+    userID: string;
+    meta: RawVideoMeta;
+
+    thumbnailFile: string;
+    file: string;
+    hash: string;
+    originalFileName: string;
+}
+
+export interface DBImageMeta {
+    userID: string;
+    meta: RawImageMeta;
+
+    thumbnailFile: string;
+    file: string;
+    hash: string;
+    originalFileName: string;
+}
+
+export interface DBGifMeta {
+    userID: string;
+    meta: RawGifMeta;
+
+    thumbnailFile: string;
+    file: string;
+    hash: string;
+    originalFileName: string;
+}
+
+export interface DBAny {
+    userID: string;
+    meta: {
+        creTime: Date;
+        modTime: Date;
+    };
+
+    file: string;
+    hash: string;
+    originalFileName: string;
+}
+
+export interface DBHashsum {
+    id: string;
+    type: "video" | "audio" | "gif" | "image" | "other";
+}
+
+const HashsumSchema = new mongoose.Schema<DBHashsum>({
+    id: { type: String, required: true, unique: true },
+    type: {
+        type: String,
+        required: true,
+        enum: ["video", "audio", "gif", "image", "other"],
+    },
+});
+
+const AnySchema = new mongoose.Schema<DBAny>({
+    meta: {
+        modTime: { type: Date, required: true },
+        creTime: { type: Date, required: true },
+    },
+
+    userID: { type: String, required: true },
+    originalFileName: { type: String, require: true },
+    file: { type: String, required: true },
+    hash: { type: String, required: true },
+});
 
 const ImageSchema = new mongoose.Schema<DBImageMeta>({
-    format: { type: String, required: true },
-    width: { type: Number, required: true },
-    height: { type: Number, required: true },
-    aspectRatio: { type: String, required: true },
-    modTime: { type: Date, required: true },
-    creTime: { type: Date, required: true },
-    author: String,
-    exif: { type: Map, of: String },
+    meta: {
+        format: { type: String, required: true },
+        width: { type: Number, required: true },
+        height: { type: Number, required: true },
+        aspectRatio: { type: String, required: true },
+        modTime: { type: Date, required: true },
+        creTime: { type: Date, required: true },
+        author: String,
+        exif: { type: Map, of: String },
+    },
+
+    userID: { type: String, required: true },
+    originalFileName: { type: String, require: true },
+    file: { type: String, required: true },
+    hash: { type: String, required: true },
 });
 
 const VideoSchema = new mongoose.Schema<DBVideoMeta>({
-    codec: { type: String, required: true },
-    duration: { type: String, required: true },
-    fps: { type: Number, required: true },
-    width: { type: Number, required: true },
-    height: { type: Number, required: true },
-    aspectRatio: { type: String, required: true },
-    modTime: { type: Date, required: true },
-    creTime: { type: Date, required: true },
-    author: String,
+    meta: {
+        codec: { type: String, required: true },
+        duration: { type: String, required: true },
+        fps: { type: Number, required: true },
+        width: { type: Number, required: true },
+        height: { type: Number, required: true },
+        aspectRatio: { type: String, required: true },
+        modTime: { type: Date, required: true },
+        creTime: { type: Date, required: true },
+        author: String,
+    },
+
+    userID: { type: String, required: true },
+    originalFileName: { type: String, require: true },
+    file: { type: String, required: true },
+    thumbnailFile: { type: String, required: true },
+    hash: { type: String, required: true },
 });
 
 const GifSchema = new mongoose.Schema<DBGifMeta>({
-    width: { type: Number, required: true },
-    height: { type: Number, required: true },
-    frames: { type: Number, required: true },
-    duration: { type: Number, required: true },
-    frameDelays: { type: [Number], required: true },
-    loopCount: { type: Number, required: true },
-    colorDepth: { type: Number, required: true },
-    hasTransparency: { type: Boolean, required: true },
-    modTime: { type: Date, required: true },
-    creTime: { type: Date, required: true },
-    size: { type: Number, required: true },
+    meta: {
+        width: { type: Number, required: true },
+        height: { type: Number, required: true },
+        frames: { type: Number, required: true },
+        duration: { type: Number, required: true },
+        frameDelays: { type: [Number], required: true },
+        loopCount: { type: Number, required: true },
+        colorDepth: { type: Number, required: true },
+        hasTransparency: { type: Boolean, required: true },
+        modTime: { type: Date, required: true },
+        creTime: { type: Date, required: true },
+        size: { type: Number, required: true },
+    },
+
+    userID: { type: String, required: true },
+    originalFileName: { type: String, require: true },
+    file: { type: String, required: true },
+    thumbnailFile: { type: String, required: true },
+    hash: { type: String, required: true },
 });
 
 const AudioSchema = new mongoose.Schema<DBAudioMeta>({
-    type: { type: String, required: true },
-    codec: { type: String, required: true },
-    bitrate: Number,
-    sampleRate: Number,
-    bitsPerSample: Number,
-    duration: { type: Number, required: true },
-    channels: Number,
-    size: { type: Number, required: true },
-    modTime: { type: Date, required: true },
-    creTime: { type: Date, required: true },
+    meta: {
+        type: { type: String, required: true },
+        codec: { type: String, required: true },
+        bitrate: Number,
+        sampleRate: Number,
+        bitsPerSample: Number,
+        duration: { type: Number, required: true },
+        channels: Number,
+        size: { type: Number, required: true },
+        modTime: { type: Date, required: true },
+        creTime: { type: Date, required: true },
+    },
+
     supermeta: {
         title: String,
         artist: String,
@@ -93,13 +190,20 @@ const AudioSchema = new mongoose.Schema<DBAudioMeta>({
         },
         genre: [String],
     },
-    thumbnailFileName: { type: String, required: true },
+
+    userID: { type: String, required: true },
+    originalFileName: { type: String, require: true },
+    file: { type: String, required: true },
+    thumbnailFile: { type: String, required: true },
+    hash: { type: String, required: true },
 });
 
+let AnyModel: mongoose.Model<DBAny>;
 let ImageModel: mongoose.Model<DBImageMeta>;
 let VideoModel: mongoose.Model<DBVideoMeta>;
 let GifModel: mongoose.Model<DBGifMeta>;
 let AudioModel: mongoose.Model<DBAudioMeta>;
+let HashsumModel: mongoose.Model<DBHashsum>;
 
 export default async function mongoInterface() {
     const uri = `mongodb://${process.env.USER}:${process.env.PASSWORD}@${process.env.HOST}:${process.env.PORT}/website`;
@@ -110,10 +214,12 @@ export default async function mongoInterface() {
         authSource: "admin",
     } as mongoose.ConnectOptions);
 
+    AnyModel = mongoose.models.Any || mongoose.model<DBAny>("Any", AnySchema);
     ImageModel = mongoose.models.Image || mongoose.model<DBImageMeta>("Image", ImageSchema);
     VideoModel = mongoose.models.Video || mongoose.model<DBVideoMeta>("Video", VideoSchema);
     GifModel = mongoose.models.Gif || mongoose.model<DBGifMeta>("Gif", GifSchema);
     AudioModel = mongoose.models.Audio || mongoose.model<DBAudioMeta>("Audio", AudioSchema);
+    HashsumModel = mongoose.models.Hashsum || mongoose.model<DBHashsum>("Hashsum", HashsumSchema);
 
-    return { ImageModel, VideoModel, GifModel, AudioModel };
+    return { ImageModel, VideoModel, GifModel, AudioModel, AnyModel, HashsumModel };
 }

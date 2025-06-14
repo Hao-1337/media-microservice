@@ -14,7 +14,7 @@ export default async function mp4Converter(inputPath: string, outputPath: string
 
         ffmpeg(inputPath)
             .videoCodec("libx264")
-            .audioCodec("aac")
+            .audioCodec("libmp3lame")
             .toFormat("mp4")
             .on("end", () => resolve())
             .on("error", (err) => reject(err))

@@ -3,3 +3,5 @@ node_modules
 .history
 .uploads
 .env
+dist
+.docker
