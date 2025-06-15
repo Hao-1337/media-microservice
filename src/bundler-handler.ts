@@ -12,7 +12,7 @@ export default async function bundleHandler(file: string, fileName: string, user
     Logger.info("From user: @, File name: @", userId, fileName);
 
     try {
-        const [fileHashsum, { ImageModel, VideoModel, GifModel, AudioModel, AnyModel, HashsumModel }] = await Promise.all([caculateHashsum(file, "sha512"), mongoInterface()]);
+        const [fileHashsum, { ImageModel, VideoModel, GifModel, AudioModel, AnyModel, HashsumModel }] = await Promise.all([caculateHashsum(file, "sha256"), mongoInterface()]);
 
         const exist = await HashsumModel.findOne({ id: fileHashsum });
 

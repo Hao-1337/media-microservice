@@ -46,7 +46,7 @@ app.post("/upload", upload.single("file"), (req, res) => {
         return;
     }
 
-    const jobId = crypto.createHmac("sha512", process.env.PRIVATE_KEY!).update(req.file.filename).digest("hex");
+    const jobId = crypto.createHmac("sha256", process.env.PRIVATE_KEY!).update(req.file.filename).digest("hex");
 
     const filePath = path.resolve(dataFolder, req.file.filename);
     setImmediate(() => manager.enqueue(jobId, userId, filePath, fileName));

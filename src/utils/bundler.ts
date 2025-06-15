@@ -82,7 +82,7 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
     const ext = path.extname(filePath);
     const baseName = path.basename(filePath, ext);
     const hashName = crypto
-        .createHash("sha512")
+        .createHash("sha256")
         .update(baseName + Date.now())
         .digest("hex");
 
@@ -100,6 +100,8 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
             filename = `${hashName}.mp4`;
             videoPath = path.resolve(videoFolder, filename);
             await mp4Converter(filePath, videoPath);
+
+            await fspromise.utimes(videoPath, meta.creTime, meta.modTime);
         }
         else {
             await fspromise.copyFile(filePath, videoPath);
@@ -125,6 +127,8 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
             filename = `${hashName}.mp4`;
             imagePath = path.join(pictureFolder, filename);
             await JPEGConverter(filePath, imagePath);
+
+            await fspromise.utimes(imagePath, meta.creTime, meta.modTime);
         }
         else {
             await fspromise.copyFile(filePath, imagePath);
@@ -169,6 +173,8 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
             filename = `${hashName}.mp3`;
             audioPath = path.join(audioFolder, filename);
             await mp3Converter(filePath, audioPath);
+
+            await fspromise.utimes(audioPath, meta.creTime, meta.modTime);
         }
         else {
             await fspromise.copyFile(filePath, audioPath);
