@@ -49,7 +49,7 @@ export default async function bundleHandler(file: string, fileName: string, user
         Logger.debug("File save at: @", path);
 
         switch (type) {
-            case "video":
+            case "video": {
                 const cacheName0 = Path.basename(thumbnailPath);
                 const data0 = {
                     meta,
@@ -62,7 +62,8 @@ export default async function bundleHandler(file: string, fileName: string, user
 
                 await Promise.all([new VideoModel(data0).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
                 return { error: false, data: data0, type };
-            case "gif":
+            }
+            case "gif": {
                 const cacheName1 = Path.basename(thumbnailPath);
                 const data1 = {
                     meta,
@@ -75,7 +76,8 @@ export default async function bundleHandler(file: string, fileName: string, user
 
                 await Promise.all([new GifModel(data1).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
                 return { error: false, data: data1, type };
-            case "image":
+            }
+            case "image": {
                 const data2 = {
                     meta,
                     userID: userId,
@@ -86,7 +88,8 @@ export default async function bundleHandler(file: string, fileName: string, user
 
                 await Promise.all([new ImageModel(data2).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
                 return { error: false, data: data2, type };
-            case "audio":
+            }
+            case "audio": {
                 const cacheName2 = Path.basename(thumbnailPath);
                 const data3 = {
                     meta,
@@ -99,7 +102,8 @@ export default async function bundleHandler(file: string, fileName: string, user
 
                 await Promise.all([new AudioModel(data3).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
                 return { error: false, data: data3, type };
-            case "other":
+            }
+            case "other": {
                 const data4 = {
                     meta,
                     userID: userId,
@@ -110,12 +114,15 @@ export default async function bundleHandler(file: string, fileName: string, user
 
                 await Promise.all([new AnyModel(data4).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
                 return { error: false, data: data4, type };
+            }
+            default:
+                throw new Error("Invalid type, impossible case!");
         }
     } catch (e) {
         console.error(e);
         return { error: true, message: (e as Error).message };
     } finally {
         Logger.debug("Delete temp file: @", file);
-        fs.rmSync(file);
+        if (fs.existsSync(file)) fs.rmSync(file);
     }
 }

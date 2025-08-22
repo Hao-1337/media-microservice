@@ -17,7 +17,7 @@ let apiURL;
 
 if (os.platform() === "linux") {
     //# Docker internal
-    dataFolder = path.resolve("/static/contents");
+    dataFolder = path.resolve("/static");
     logFilePath = path.resolve("/logs/ms-media-access.log");
     uploadTempFolder = path.resolve(".uploads");
     apiURL = "http://springboot:8080/api/backend-respone/done";

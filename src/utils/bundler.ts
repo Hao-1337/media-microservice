@@ -6,7 +6,7 @@ import getVideoMetadata, { RawVideoMeta } from "./meta/video.js";
 import thumbnailGenerator from "./generator/thumbnail.js";
 import getGifMetadata, { RawGifMeta } from "./meta/gif.js";
 import getImageMetadata, { RawImageMeta } from "./meta/picture.js";
-import JPEGConverter from "./converter/jpeg.js";
+import PNGConverter from "./converter/png.js";
 import isIllegalFileType from "./ban-filetype.js";
 import getAudioMetadata, { RawAudioMeta } from "./meta/audio.js";
 import * as FileType from "file-type";
@@ -91,7 +91,7 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
         let filename = `${hashName}${path.extname(filePath)}`;
 
         let videoPath = path.join(videoFolder, filename);
-        const thumbnailPath = path.join(thumbnailFolder, `${hashName}.jpeg`);
+        const thumbnailPath = path.join(thumbnailFolder, `${hashName}.png`);
 
         await thumbnailGenerator(filePath, meta, thumbnailPath);
 
@@ -117,6 +117,24 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
         };
     }
 
+    if (mimeType === "image/gif") {
+        const meta = await getGifMetadata(filePath);
+        const gifPath = path.join(gifFolder, `${hashName}.gif`);
+        const thumbnailPath = path.join(thumbnailFolder, `${hashName}.png`);
+
+        await thumbnailGenerator(filePath, meta, thumbnailPath);
+        await fspromise.copyFile(filePath, gifPath);
+        await fspromise.unlink(filePath);
+
+        return {
+            name: `${hashName}.gif`,
+            path: thumbnailPath,
+            thumbnailPath: thumbnailPath,
+            meta,
+            type: "gif",
+        };
+    }
+
     if (mimeType.startsWith("image/")) {
         const meta = await getImageMetadata(filePath);
 
@@ -124,9 +142,9 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
         let imagePath = path.join(pictureFolder, filename);
 
         if (mimeType !== "image/jpeg" && meta.size <= 8 * 1024 * 1024 /** 8MB */) {
-            filename = `${hashName}.mp4`;
+            filename = `${hashName}.png`;
             imagePath = path.join(pictureFolder, filename);
-            await JPEGConverter(filePath, imagePath);
+            await PNGConverter(filePath, imagePath);
 
             await fspromise.utimes(imagePath, meta.creTime, meta.modTime);
         }
@@ -141,24 +159,6 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
             meta,
             thumbnailPath: undefined,
             type: "image",
-        };
-    }
-
-    if (mimeType === "image/gif") {
-        const meta = await getGifMetadata(filePath);
-        const gifPath = path.join(gifFolder, `${hashName}.gif`);
-        const thumbnailPath = path.join(thumbnailFolder, `${hashName}.jpeg`);
-
-        await thumbnailGenerator(filePath, meta, thumbnailPath);
-        await fspromise.copyFile(filePath, gifPath);
-        await fspromise.unlink(filePath);
-
-        return {
-            name: `${hashName}.gif`,
-            path: thumbnailPath,
-            thumbnailPath: thumbnailPath,
-            meta,
-            type: "gif",
         };
     }
 

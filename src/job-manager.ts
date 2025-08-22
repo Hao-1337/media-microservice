@@ -50,6 +50,7 @@ export default class JobManager<T extends Record<string, unknown>> {
         } catch (error) {
             const job = this.jobs.get(jobId);
             if (job) job.status = "error";
+            result = { error: true } as unknown as T;
             Logger.error(`Error processing file (Job: ${jobId}): ${error}`);
         } finally {
             this.activeCount--;
