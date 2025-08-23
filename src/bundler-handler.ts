@@ -39,7 +39,7 @@ export default async function bundleHandler(file: string, fileName: string, user
 
             if (existingData) {
                 Logger.debug("Duplicate hash found. Returning existing data.");
-                return { error: false, data: existingData };
+                return { error: false, data: existingData, type: exist.type };
             }
             Logger.warn("Hashsum exists but original data not found. Proceeding with reimport.");
         }
@@ -60,8 +60,8 @@ export default async function bundleHandler(file: string, fileName: string, user
                     hash: fileHashsum,
                 };
 
-                await Promise.all([new VideoModel(data0).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
-                return { error: false, data: data0, type };
+                await Promise.all([new VideoModel(data0).save(), new HashsumModel({ hashsum: fileHashsum, type }).save()]);
+                return { error: false, type: 'video', data: data0 };
             }
             case "gif": {
                 const cacheName1 = Path.basename(thumbnailPath);
@@ -74,8 +74,8 @@ export default async function bundleHandler(file: string, fileName: string, user
                     hash: fileHashsum,
                 };
 
-                await Promise.all([new GifModel(data1).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
-                return { error: false, data: data1, type };
+                await Promise.all([new GifModel(data1).save(), new HashsumModel({ hashsum: fileHashsum, type }).save()]);
+                return { error: false, type: 'gif', data: data1 };
             }
             case "image": {
                 const data2 = {
@@ -86,8 +86,8 @@ export default async function bundleHandler(file: string, fileName: string, user
                     hash: fileHashsum,
                 };
 
-                await Promise.all([new ImageModel(data2).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
-                return { error: false, data: data2, type };
+                await Promise.all([new ImageModel(data2).save(), new HashsumModel({ hashsum: fileHashsum, type }).save()]);
+                return { error: false, type: 'image', data: data2 };
             }
             case "audio": {
                 const cacheName2 = Path.basename(thumbnailPath);
@@ -100,8 +100,8 @@ export default async function bundleHandler(file: string, fileName: string, user
                     hash: fileHashsum,
                 };
 
-                await Promise.all([new AudioModel(data3).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
-                return { error: false, data: data3, type };
+                await Promise.all([new AudioModel(data3).save(), new HashsumModel({ hashsum: fileHashsum, type }).save()]);
+                return { error: false, type: 'audio', data: data3 };
             }
             case "other": {
                 const data4 = {
@@ -112,8 +112,8 @@ export default async function bundleHandler(file: string, fileName: string, user
                     hash: fileHashsum,
                 };
 
-                await Promise.all([new AnyModel(data4).save(), new HashsumModel({ id: fileHashsum, type }).save()]);
-                return { error: false, data: data4, type };
+                await Promise.all([new AnyModel(data4).save(), new HashsumModel({ hashsum: fileHashsum, type }).save()]);
+                return { error: false, type: 'other', data: data4 };
             }
             default:
                 throw new Error("Invalid type, impossible case!");

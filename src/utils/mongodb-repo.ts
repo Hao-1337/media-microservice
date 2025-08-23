@@ -80,12 +80,12 @@ export interface DBAny {
 }
 
 export interface DBHashsum {
-    id: string;
+    hashsum: string;
     type: "video" | "audio" | "gif" | "image" | "other";
 }
 
 const HashsumSchema = new mongoose.Schema<DBHashsum>({
-    id: { type: String, required: true, unique: true },
+    hashsum: { type: String, required: true, unique: true },
     type: {
         type: String,
         required: true,

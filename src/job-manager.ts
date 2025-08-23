@@ -59,7 +59,7 @@ export default class JobManager<T extends Record<string, unknown>> {
             setTimeout(() => {
                 this.jobs.delete(jobId);
                 Logger.info(`Cleaned up job ${jobId} from memory`.dim);
-            }, 5 * 60 * 1000);
+            }, 5000);
 
             try {
                 fetch(`${CrossPlatformVariable.apiURL}?userId=${userId}&jobId=${jobId}&process-time=${Date.now() - startTime}`, {
@@ -67,7 +67,10 @@ export default class JobManager<T extends Record<string, unknown>> {
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(result),
                 })
-                    .then((r) => r.json())
+                    .then((r) => {
+                        try { return r.json(); } catch { return { error: true, message: r }; }
+                    })
+                    .catch()
                     .then((r) => Logger.info("Server resopne: @", JSON.stringify(r)));
             } catch (e) {
                 console.error("Failed to communicate with springboot: ", e);
