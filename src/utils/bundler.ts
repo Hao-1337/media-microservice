@@ -202,7 +202,7 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
     await fspromise.unlink(filePath);
 
     return {
-        name: `${hashName}.${path.extname(filePath)}`,
+        name: `${hashName}${path.extname(filePath)}`,
         path: finalPath,
         meta: {
             modTime: stats.mtime,
