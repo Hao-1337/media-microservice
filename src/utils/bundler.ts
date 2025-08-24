@@ -10,6 +10,7 @@ import PNGConverter from "./converter/png.js";
 import isIllegalFileType from "./ban-filetype.js";
 import getAudioMetadata, { RawAudioMeta } from "./meta/audio.js";
 import * as FileType from "file-type";
+import * as MimeType from "mime-types";
 import mp4Converter from "./converter/mp4.js";
 import mp3Converter from "./converter/mp3.js";
 import audioThumbnailGenerator from "./generator/audio-thumbnail.js";
@@ -62,7 +63,7 @@ interface IAnyBundleResult {
 export type BundleResult = IVideoBundleResult | IImageBundleResult | IGifBundleResult | IAudioBundleResult | IAnyBundleResult;
 
 export default async function mediaBundler(filePath: string, outputDir: string, mimeType?: string): Promise<BundleResult> {
-    mimeType = mimeType || ((await FileType.fileTypeFromFile(filePath)) as FileType.FileTypeResult).mime;
+    mimeType = mimeType || ((await FileType.fileTypeFromFile(filePath)) as FileType.FileTypeResult)?.mime || MimeType.lookup(filePath) || 'application/octet-stream';
     Logger.debug("Minetype: @", mimeType);
 
     const thumbnailFolder = path.resolve(outputDir, "thumbnails");
@@ -195,7 +196,7 @@ export default async function mediaBundler(filePath: string, outputDir: string, 
     if (isIllegalFileType(filePath)) throw new IllegalFile(filePath);
 
     const stats = fssync.statSync(filePath);
-    const finalPath = path.join(otherFolder, `${hashName}.${path.extname(filePath)}`);
+    const finalPath = path.join(otherFolder, `${hashName}${path.extname(filePath)}`);
 
     await fspromise.copyFile(filePath, finalPath);
     await fspromise.unlink(filePath);
