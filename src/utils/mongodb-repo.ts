@@ -1,8 +1,8 @@
-import mongoose from "mongoose";
-import dotenv from "dotenv";
-import { RawImageMeta } from "./meta/picture.js";
-import { RawVideoMeta } from "./meta/video.js";
-import { RawGifMeta } from "./meta/gif.js";
+import mongoose from 'mongoose';
+import dotenv from 'dotenv';
+import { RawImageMeta } from './meta/picture.js';
+import { RawVideoMeta } from './meta/video.js';
+import { RawGifMeta } from './meta/gif.js';
 
 dotenv.config();
 
@@ -81,7 +81,7 @@ export interface DBAny {
 
 export interface DBHashsum {
     hashsum: string;
-    type: "video" | "audio" | "gif" | "image" | "other";
+    type: 'video' | 'audio' | 'gif' | 'image' | 'other';
 }
 
 const HashsumSchema = new mongoose.Schema<DBHashsum>({
@@ -89,7 +89,7 @@ const HashsumSchema = new mongoose.Schema<DBHashsum>({
     type: {
         type: String,
         required: true,
-        enum: ["video", "audio", "gif", "image", "other"],
+        enum: ['video', 'audio', 'gif', 'image', 'other'],
     },
 });
 
@@ -208,18 +208,28 @@ let HashsumModel: mongoose.Model<DBHashsum>;
 export default async function mongoInterface() {
     const uri = `mongodb://${process.env.USER}:${process.env.PASSWORD}@${process.env.HOST}:${process.env.PORT}/website`;
 
-    await mongoose.connect(uri, {
-        useNewUrlParser: true,
-        useUnifiedTopology: true,
-        authSource: "admin",
-    } as mongoose.ConnectOptions);
+    if (mongoose.connection.readyState === 0)
+        await mongoose.connect(uri, {
+            useNewUrlParser: true,
+            useUnifiedTopology: true,
+            authSource: 'admin',
+        } as mongoose.ConnectOptions);
 
-    AnyModel = mongoose.models.Any || mongoose.model<DBAny>("Any", AnySchema);
-    ImageModel = mongoose.models.Image || mongoose.model<DBImageMeta>("Image", ImageSchema);
-    VideoModel = mongoose.models.Video || mongoose.model<DBVideoMeta>("Video", VideoSchema);
-    GifModel = mongoose.models.Gif || mongoose.model<DBGifMeta>("Gif", GifSchema);
-    AudioModel = mongoose.models.Audio || mongoose.model<DBAudioMeta>("Audio", AudioSchema);
-    HashsumModel = mongoose.models.Hashsum || mongoose.model<DBHashsum>("Hashsum", HashsumSchema);
+    AnyModel = mongoose.models.Any || mongoose.model<DBAny>('Any', AnySchema);
+    ImageModel = mongoose.models.Image || mongoose.model<DBImageMeta>('Image', ImageSchema);
+    VideoModel = mongoose.models.Video || mongoose.model<DBVideoMeta>('Video', VideoSchema);
+    GifModel = mongoose.models.Gif || mongoose.model<DBGifMeta>('Gif', GifSchema);
+    AudioModel = mongoose.models.Audio || mongoose.model<DBAudioMeta>('Audio', AudioSchema);
+    HashsumModel = mongoose.models.Hashsum || mongoose.model<DBHashsum>('Hashsum', HashsumSchema);
 
     return { ImageModel, VideoModel, GifModel, AudioModel, AnyModel, HashsumModel };
 }
+
+export type FileModels = {
+    AnyModel: mongoose.Model<DBAny>;
+    ImageModel: mongoose.Model<DBImageMeta>;
+    VideoModel: mongoose.Model<DBVideoMeta>;
+    GifModel: mongoose.Model<DBGifMeta>;
+    AudioModel: mongoose.Model<DBAudioMeta>;
+    HashsumModel: mongoose.Model<DBHashsum>;
+};

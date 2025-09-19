@@ -5,15 +5,18 @@
   "license": "MIT",
   "author": "Hao1337",
   "type": "module",
-  "main": "manifest-generator.ts",
   "scripts": {
     "test": "echo \\\"No test\\\"",
-    "build": "tsc"
+    "build": "tsc",
+    "build-npm": "tsup src/index.ts --format cjs,esm --dts"
   },
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
   "dependencies": {
     "@types/cors": "^2.8.19",
-    "@types/omggif": "^1.0.5",
     "@types/mime-types": "^3.0.1",
+    "@types/omggif": "^1.0.5",
     "colors": "^1.4.0",
     "cors": "^2.8.5",
     "dotenv": "^16.5.0",
@@ -38,6 +41,7 @@
     "@types/mongoose": "^5.11.96",
     "@types/multer": "^1.4.12",
     "@types/sharp": "^0.31.1",
+    "tsup": "^8.5.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3"
   }
