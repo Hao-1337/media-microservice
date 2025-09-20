@@ -8,11 +8,13 @@
   "scripts": {
     "test": "echo \\\"No test\\\"",
     "build": "tsc",
-    "build-npm": "tsup src/index.ts --format cjs,esm --dts"
+    "build-npm": "tsup src/index.ts --format esm --dts"
   },
-  "main": "dist/index.cjs",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    "import": "./dist/index.js"
+  },
   "dependencies": {
     "@types/cors": "^2.8.19",
     "@types/mime-types": "^3.0.1",
