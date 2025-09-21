@@ -10,3 +10,4 @@ export { RawAudioMeta } from './utils/meta/audio';
 export { BundleResult } from './utils/bundler';
 
 export { Mongodb, Mp3Converter, Mp4Converter, PngConverter, FileModels };
+export { DBAny, DBAudioMeta, DBGifMeta, DBHashsum, DBImageMeta, DBVideoMeta } from './utils/mongodb-repo';
