@@ -206,11 +206,15 @@ let AudioModel: mongoose.Model<DBAudioMeta>;
 let HashsumModel: mongoose.Model<DBHashsum>;
 
 export default async function mongoInterface() {
-    // MONGO_HOST/MONGO_PORT are the dedicated MongoDB address vars (used in
-    // Docker); HOST/PORT are kept as a fallback for existing setups.
     const dbHost = process.env.MONGO_HOST ?? process.env.HOST;
     const dbPort = process.env.MONGO_PORT ?? process.env.PORT;
-    const uri = `mongodb://${process.env.USER}:${process.env.PASSWORD}@${dbHost}:${dbPort}/website`;
+    const dbUser = process.env.MONGO_USER ?? process.env.USER;
+    const dbPassword = process.env.MONGO_PASSWORD ?? process.env.PASSWORD;
+    const database = process.env.DATABASE_NAME;
+
+    if (!dbHost || !dbPort || !dbUser || !dbPassword || !database) throw new Error('One of these infomation is missing: host, port, user, password, database. Did you inject the env yet?');
+
+    const uri = `mongodb://${encodeURIComponent(dbUser)}:${encodeURIComponent(dbPassword)}@${dbHost}:${dbPort}/${database}`;
 
     if (mongoose.connection.readyState === 0)
         await mongoose.connect(uri, {
