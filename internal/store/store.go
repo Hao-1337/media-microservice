@@ -18,10 +18,16 @@ type Store struct {
 	db     *mongo.Database
 }
 
-func Connect(ctx context.Context, uri, dbName string) (*Store, error) {
-	client, err := mongo.Connect(options.Client().ApplyURI(uri).
+func Connect(ctx context.Context, uri, username, password, dbName string) (*Store, error) {
+	opts := options.Client().
+		ApplyURI(uri).
 		SetServerSelectionTimeout(5 * time.Second).
-		SetConnectTimeout(5 * time.Second))
+		SetConnectTimeout(5 * time.Second)
+	if username != "" {
+		opts.SetAuth(options.Credential{Username: username, Password: password, AuthSource: "admin"})
+	}
+
+	client, err := mongo.Connect(opts)
 	if err != nil {
 		return nil, err
 	}

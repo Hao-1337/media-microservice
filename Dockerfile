@@ -17,7 +17,4 @@ COPY --from=build /out/media-microservice /app/media-microservice
 
 RUN mkdir -p /static /logs .uploads
 
-ENV MEDIA_PORT=8096
-EXPOSE 8096
-
 ENTRYPOINT ["/app/media-microservice"]
