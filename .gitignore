@@ -1,7 +1,19 @@
-data
+# build artifacts
+bin/
+media-microservice
+
+# legacy node (kept for git history reference)
 node_modules
-.history
-.uploads
-.env
 dist
+src
+package-lock.json
+package.json
+tsconfig.json
+
+# runtime
+data
+.uploads
+logs
+.env
+.history
 .docker
